@@ -18,9 +18,10 @@ class SpeedMetrics {
   void metrics(int byteCount) {
     if (_timer == null) _start();
     _totalBytes += byteCount;
+    _bytePerSec = _totalBytes;
   }
 
-  void dispose(){
+  void dispose() {
     _timer?.cancel();
   }
 
@@ -28,7 +29,7 @@ class SpeedMetrics {
     _timer = Timer.periodic(const Duration(milliseconds: 1000), _count);
   }
 
-  void _count(Timer timer) {
+  void _count([Timer? timer]) {
     _bytePerSec = _totalBytes;
     _totalBytes = 0;
   }

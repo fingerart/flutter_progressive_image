@@ -97,7 +97,7 @@ class ProgressiveConverterSink extends ByteConversionSinkBase {
     _contentLength += chunk.length;
     _speedMetrics.metrics(chunk.length);
 
-    print('Speed: ${_speedMetrics.bytePerSec}B/s');
+    print('Speed: ${(_speedMetrics.bytePerSec / 1000).toStringAsFixed(1)}kB/s');
 
     switch (_phase) {
       case _Phase.phaseSignature:
