@@ -46,11 +46,10 @@ class ProgressiveImage extends ImageProvider<image_provider.ProgressiveImage>
     image_provider.ProgressiveImage key,
     ImageDecoderCallback decode,
   ) {
-    final StreamController<ImageChunkEvent> chunkEvents =
-        StreamController<ImageChunkEvent>();
+    final chunkEvents = StreamController<ImageChunkEvent>();
 
     return image_provider.ProgressiveImageStreamCompleter(
-      frameEvents: _loadAsync(key, chunkEvents, decode: decode),
+      codecEvents: _loadAsync(key, chunkEvents, decode),
       chunkEvents: chunkEvents.stream,
       scale: key.scale,
     );
@@ -58,9 +57,9 @@ class ProgressiveImage extends ImageProvider<image_provider.ProgressiveImage>
 
   Stream<ui.Codec> _loadAsync(
     image_provider.ProgressiveImage key,
-    StreamController<ImageChunkEvent> chunkEvents, {
-    ImageDecoderCallback? decode,
-  }) async* {
+    StreamController<ImageChunkEvent> chunkEvents,
+    ImageDecoderCallback decode,
+  ) async* {
     final Uri resolved = Uri.base.resolve(key.url);
 
     onBytesReceived(int cumulative, int? total) {
@@ -78,7 +77,7 @@ class ProgressiveImage extends ImageProvider<image_provider.ProgressiveImage>
       yield* imageLoader
           .load(key, onBytesReceived)
           .transform(const ProgressiveConverter())
-          .asyncMap((event) => emitCodec(Uint8List.fromList(event), decode!));
+          .asyncMap((event) => emitCodec(Uint8List.fromList(event), decode));
       return;
     }
 

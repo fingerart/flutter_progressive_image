@@ -47,7 +47,7 @@ class ProgressiveImage extends ImageProvider<image_provider.ProgressiveImage>
     final chunkEvents = StreamController<ImageChunkEvent>();
 
     return image_provider.ProgressiveImageStreamCompleter(
-      frameEvents: _loadAsync(key, chunkEvents, decode: decode),
+      codecEvents: _loadAsync(key, chunkEvents, decode),
       chunkEvents: chunkEvents.stream,
       scale: key.scale,
     );
@@ -55,9 +55,9 @@ class ProgressiveImage extends ImageProvider<image_provider.ProgressiveImage>
 
   Stream<ui.Codec> _loadAsync(
     image_provider.ProgressiveImage key,
-    StreamController<ImageChunkEvent> chunkEvents, {
-    ImageDecoderCallback? decode,
-  }) async* {
+    StreamController<ImageChunkEvent> chunkEvents,
+    ImageDecoderCallback decode,
+  ) async* {
     assert(key == this);
 
     onBytesReceived(int cumulative, int? total) {
@@ -71,7 +71,7 @@ class ProgressiveImage extends ImageProvider<image_provider.ProgressiveImage>
       yield* imageLoader
           .load(key, onBytesReceived)
           .transform(const ProgressiveConverter())
-          .asyncMap((event) => emitCodec(event, decode!));
+          .asyncMap((data) => emitCodec(data, decode));
     } catch (_) {
       // Depending on where the exception was thrown, the image cache may not
       // have had a chance to track the key in the cache at all.
@@ -125,6 +125,7 @@ class DefaultProgressiveImageIOLoader extends ProgressiveImageLoader {
     final Uri resolved = Uri.base.resolve(key.url);
 
     final HttpClientRequest request = await _httpClient.getUrl(resolved);
+    key.headers?.forEach(request.headers.add);
 
     final HttpClientResponse response = await request.close();
     if (response.statusCode != HttpStatus.ok) {

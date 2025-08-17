@@ -37,7 +37,7 @@ Future<ui.Codec> emitCodec(
 
 class ProgressiveImageStreamCompleter extends ImageStreamCompleter {
   final double scale;
-  StreamSubscription? _frameSubscription;
+  StreamSubscription? _codecSubscription;
   StreamSubscription? _chunkSubscription;
 
   ui.Codec? _currentCodec;
@@ -45,11 +45,11 @@ class ProgressiveImageStreamCompleter extends ImageStreamCompleter {
   bool _hasEmitFrame = false;
 
   ProgressiveImageStreamCompleter({
-    required Stream<ui.Codec> frameEvents,
+    required Stream<ui.Codec> codecEvents,
     Stream<ImageChunkEvent>? chunkEvents,
     required this.scale,
   }) {
-    _frameSubscription = frameEvents.listen(
+    _codecSubscription = codecEvents.listen(
       _progressiveImageHandle,
       onError: (Object e, StackTrace st) {
         reportError(
@@ -76,9 +76,9 @@ class ProgressiveImageStreamCompleter extends ImageStreamCompleter {
     }
   }
 
-  void _progressiveImageHandle(ui.Codec frame) {
-    _currentCodec = frame;
-    assert(_currentCodec != null);
+  void _progressiveImageHandle(ui.Codec codec) {
+    _currentCodec?.dispose();
+    _currentCodec = codec;
 
     if (hasListeners) {
       _decodeNextFrameAndSchedule();
@@ -131,12 +131,15 @@ class ProgressiveImageStreamCompleter extends ImageStreamCompleter {
   }
 
   void _dispose() {
+    _currentFrame?.image.dispose();
+    _currentCodec?.dispose();
+
     _chunkSubscription?.onData(null);
     _chunkSubscription?.cancel();
     _chunkSubscription = null;
 
-    _frameSubscription?.onData(null);
-    _frameSubscription?.cancel();
-    _frameSubscription = null;
+    _codecSubscription?.onData(null);
+    _codecSubscription?.cancel();
+    _codecSubscription = null;
   }
 }
